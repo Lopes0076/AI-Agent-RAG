@@ -1,6 +1,6 @@
 
 import os
-
+from langchain_core.tools import tool
 from dotenv import load_dotenv
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -30,7 +30,14 @@ llm = ChatOllama(
 # 2. Configuração das ferramentas
 search_tool = TavilySearch(max_results=3)
 
-tools = [search_tool]
+
+@tool
+def web_search(query: str) -> dict:
+    """Search the Internet for current or external information."""
+    return search_tool.invoke({"query": query})
+
+
+tools = [web_search]
 
 llm_with_tools = llm.bind_tools(tools)
 
@@ -51,6 +58,7 @@ system_prompt = SystemMessage(
 )
 
 
+# 4. Nó do chatbot
 # 4. Nó do chatbot
 def chatbot_node(state: MessagesState):
     response = llm_with_tools.invoke(
