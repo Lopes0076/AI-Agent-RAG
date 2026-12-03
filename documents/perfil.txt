@@ -1,0 +1,3 @@
+O utilizador chama-se Manuel, tem 20 anos e estuda
+Engenharia Informática no ISCTE.
+Tem interesse em programação e desenvolvimento de software.

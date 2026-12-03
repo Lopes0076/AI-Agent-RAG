@@ -1,0 +1,4 @@
+O utilizador pretende desenvolver um videojogo 2D
+utilizando o motor Godot.
+Pretende também aprofundar os seus conhecimentos
+em inteligência artificial e agentes autónomos.
