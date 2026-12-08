@@ -10,6 +10,7 @@ from datetime import date
 from rag import load_documents, chunk_documents, index_chunks
 from pathlib import Path
 from rag import search_documents
+from memory import save_user_fact, load_user_memory, store_user_info
 
 # 1. Configuração do LLM
 load_dotenv()
@@ -64,8 +65,15 @@ def document_search(query: str) -> list:
 
     return search_documents(query, STORAGE_DIR, k=3)
 
+@tool
+def store_user_info(key: str, value: str) -> str:
+    """Guarda ou atualiza uma informação ou preferência pessoal do utilizador na memória permanente.
+    Exemplos de key: 'nome', 'curso', 'preferencia_linguagem', 'hobbies'."""
+    save_user_fact(STORAGE_DIR, key, value)
+    return f"Informação guardada com sucesso: {key} = {value}"
 
-tools = [web_search, document_search]
+# Atualizas a tua lista de ferramentas para incluir a nova:
+tools = [web_search, document_search, store_user_info]
 
 llm_with_tools = llm.bind_tools(tools)
 
@@ -90,6 +98,11 @@ system_prompt = SystemMessage(
         "Respond naturally to greetings and casual conversation. "
         "Remember personal information provided by the user "
         "during the conversation. "
+        
+        "You have a tool called 'store_user_info'. Whenever the user introduces "
+        "themselves or shares personal facts, details, preferences, or characteristics "
+        "(such as their name, age, field of study/course, hobbies, or location), "
+        "you MUST immediately call the 'store_user_info' tool to store each fact. "
 
         "Never invent facts about the user. "
         "If you do not know something, say so. "
@@ -142,8 +155,23 @@ system_prompt = SystemMessage(
 
 # 4. Nó do chatbot
 def chatbot_node(state: MessagesState):
+    
+    user_memory = load_user_memory(STORAGE_DIR)
+    
+    # 2. Formata a memória num texto simples
+    memory_context = ""
+    if user_memory:
+        memory_context = "\n\nInformações conhecidas sobre o utilizador:\n" + "\n".join(
+            [f"- {k}: {v}" for k, v in user_memory.items()]
+        )
+
+    # 3. Injeta a memória no prompt de sistema
+    current_system_prompt = SystemMessage(
+        content=system_prompt.content + memory_context
+    )
+    
     response = llm_with_tools.invoke(
-        [system_prompt] + state["messages"]
+        [current_system_prompt] + state["messages"]
     )
 
     return {"messages": [response]}

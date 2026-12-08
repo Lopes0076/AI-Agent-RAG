@@ -1,5 +1,6 @@
-import os
 from dotenv import load_dotenv
+
+import os
 from langchain_ollama import OllamaEmbeddings
 from pathlib import Path
 from langchain_text_splitters import RecursiveCharacterTextSplitter
