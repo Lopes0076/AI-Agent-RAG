@@ -132,17 +132,18 @@ system_prompt = SystemMessage(
         "If you cannot verify the information, say so. "
         "You have access to a persistent knowledge base "
         "containing information about the user. "
-
-        "You MUST call document_search before answering questions "
-        "about the user's personal information, age, education, "
-        "preferences, hobbies, projects or goals, unless the answer "
-        "is already explicitly known from the conversation. "
-
-        "Never claim that you have no access to personal information "
-        "without first calling document_search. "
-
-        "Only conclude that information is unavailable after "
-        "searching the knowledge base. "
+        "When answering questions about the user, follow this priority: "
+        "1. Information explicitly provided by the user in the current conversation. "
+        "2. Information stored in persistent user memory. "
+        "3. Information retrieved from user documents (RAG). "
+        "If information conflicts, prioritize the higher-ranked source. "
+        "Always check persistent user memory before calling document_search. "
+        "Only call document_search for personal information that is missing "
+        "from both the current conversation and persistent memory. "
+        "Never confuse persistent memory with retrieved documents. "
+        "Never cite documents when answering exclusively from persistent memory. "
+        "If information is unavailable from all sources, say so. "
+       
         "Before returning a final answer based on retrieved documents, "
         "verify that every factual statement is supported by a source. "
         "Identify all documents used to construct the answer. "
@@ -157,6 +158,7 @@ system_prompt = SystemMessage(
 def chatbot_node(state: MessagesState):
     
     user_memory = load_user_memory(STORAGE_DIR)
+    print("[DEBUG] Memória carregada:", user_memory)
     
     # 2. Formata a memória num texto simples
     memory_context = ""
@@ -170,9 +172,14 @@ def chatbot_node(state: MessagesState):
         content=system_prompt.content + memory_context
     )
     
+    print("[DEBUG] A chamar o LLM...")
+
+    
     response = llm_with_tools.invoke(
         [current_system_prompt] + state["messages"]
     )
+    
+    print("[DEBUG] Tool calls:", response.tool_calls)
 
     return {"messages": [response]}
 
