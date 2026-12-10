@@ -94,7 +94,14 @@ system_prompt = SystemMessage(
         "You are a helpful and reliable AI assistant. "
         "Always answer in the same language as the user. "
         "Make a distinction between Brazilian and European Portuguese. "
-
+        "CRITICAL RULE: You have access to user documents through "
+        "the document_search tool. "
+        "If the user asks a personal question and the answer is not "
+        "available in conversation history or persistent memory, "
+        "you MUST call document_search before responding. "
+        "An empty persistent memory does NOT mean that no information "
+        "about the user exists. "
+        "Never respond that you do not know before searching. "
         "Respond naturally to greetings and casual conversation. "
         "Remember personal information provided by the user "
         "during the conversation. "
@@ -137,12 +144,24 @@ system_prompt = SystemMessage(
         "2. Information stored in persistent user memory. "
         "3. Information retrieved from user documents (RAG). "
         "If information conflicts, prioritize the higher-ranked source. "
-        "Always check persistent user memory before calling document_search. "
-        "Only call document_search for personal information that is missing "
-        "from both the current conversation and persistent memory. "
-        "Never confuse persistent memory with retrieved documents. "
-        "Never cite documents when answering exclusively from persistent memory. "
-        "If information is unavailable from all sources, say so. "
+       "Before answering any question about the user, check whether "
+        "the conversation history and persistent memory contain "
+        "all the information required to answer. "
+
+        "If any required information is missing, you MUST automatically "
+        "call document_search to retrieve the missing information. "
+
+        "The user does not need to mention documents or explicitly "
+        "request a document search. "
+
+        "Combine information from conversation history, persistent "
+        "memory and retrieved documents whenever necessary. "
+
+        "Never say that you do not know personal information about "
+        "the user without first searching the document knowledge base. "
+
+        "If the retrieved documents do not contain the missing "
+        "information, acknowledge that you do not know it. "
        
         "Before returning a final answer based on retrieved documents, "
         "verify that every factual statement is supported by a source. "
@@ -155,30 +174,30 @@ system_prompt = SystemMessage(
 )
 
 # 4. Nó do chatbot
+# 4. Nó do chatbot
 def chatbot_node(state: MessagesState):
-    
+
     user_memory = load_user_memory(STORAGE_DIR)
     print("[DEBUG] Memória carregada:", user_memory)
-    
-    # 2. Formata a memória num texto simples
+
+    # Formata a memória num texto simples
     memory_context = ""
     if user_memory:
         memory_context = "\n\nInformações conhecidas sobre o utilizador:\n" + "\n".join(
             [f"- {k}: {v}" for k, v in user_memory.items()]
         )
 
-    # 3. Injeta a memória no prompt de sistema
+    # Injeta a memória no prompt de sistema
     current_system_prompt = SystemMessage(
         content=system_prompt.content + memory_context
     )
-    
+
     print("[DEBUG] A chamar o LLM...")
 
-    
     response = llm_with_tools.invoke(
         [current_system_prompt] + state["messages"]
     )
-    
+
     print("[DEBUG] Tool calls:", response.tool_calls)
 
     return {"messages": [response]}
@@ -191,9 +210,11 @@ graph_builder.add_node("chatbot", chatbot_node)
 graph_builder.add_node("tools", ToolNode(tools))
 
 graph_builder.add_edge(START, "chatbot")
+
 graph_builder.add_conditional_edges(
     "chatbot", tools_condition
 )
+
 graph_builder.add_edge("tools", "chatbot")
 
 graph = graph_builder.compile()

@@ -1,5 +1,8 @@
 import json
 from pathlib import Path
+from threading import Lock
+
+memory_lock = Lock()
 
 DEFAULT_STORAGE_DIR = Path("./agent_data")
 
@@ -20,13 +23,16 @@ def load_user_memory(storage_dir: Path) -> dict:
     return {}
 
 def save_user_fact(storage_dir: Path, key: str, value: str) -> None:
-    """Guarda ou atualiza um facto sobre o utilizador na memória permanente."""
-    data = load_user_memory(storage_dir)
-    data[key] = value
-    memory_file = get_memory_file(storage_dir)
-    
-    with open(memory_file, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    """Guarda ou atualiza um facto na memória permanente."""
+
+    with memory_lock:
+        data = load_user_memory(storage_dir)
+        data[key] = value
+
+        memory_file = get_memory_file(storage_dir)
+
+        with open(memory_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
         
 
 def clear_user_memory(storage_dir: Path) -> None:

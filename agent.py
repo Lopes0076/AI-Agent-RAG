@@ -1,7 +1,9 @@
 # DO NOT CHANGE THE NAME OF THIS FILE
 import os
 from pathlib import Path
-from langchain_core.messages import HumanMessage
+import json
+import hashlib
+from langchain_core.messages import HumanMessage, messages_to_dict, messages_from_dict
 from chatbot import graph
 from rag import load_documents, chunk_documents, index_chunks
 from pathlib import Path
@@ -16,32 +18,43 @@ from memory import clear_user_memory
 STORAGE_DIR = Path(os.environ.get("AGENT_STORAGE_DIR", "./agent_data")).resolve()
 SESSION_ID = os.environ.get("AGENT_SESSION_ID", "default")
 
-messages = []
+session_key = hashlib.sha256(SESSION_ID.encode()).hexdigest()
+session_file = STORAGE_DIR / "sessions" / f"{session_key}.json"
+
+if session_file.exists():
+    messages = messages_from_dict(
+        json.loads(session_file.read_text(encoding="utf-8"))
+    )
+else:
+    messages = []
 
 def answer(prompt: str) -> str:
     global messages
 
-    messages.append(HumanMessage(content=prompt))
-
-    result = graph.invoke({"messages": messages})
+    result = graph.invoke({
+        "messages": messages + [HumanMessage(content=prompt)]
+    })
 
     messages = result["messages"]
+
+    session_file.parent.mkdir(parents=True, exist_ok=True)
+
+    session_file.write_text(
+        json.dumps(messages_to_dict(messages), ensure_ascii=False),
+        encoding="utf-8"
+    )
 
     return messages[-1].content
 
 
 def reset() -> None:
-    """Clear all the conversation history memory; return None.
-
-    A call to this function should only delete the conversation history.
-    The document index (RAG) should be maintained.
-    """
-
     global messages
 
-    messages = []#esvaziar historico de mensagens
+    messages = []
 
-    clear_user_memory(STORAGE_DIR)#apagar a memoria do utilizador
+    session_file.unlink(missing_ok=True)
+
+    clear_user_memory(STORAGE_DIR)
 
     return None
 
