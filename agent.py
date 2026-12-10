@@ -6,6 +6,7 @@ from chatbot import graph
 from rag import load_documents, chunk_documents, index_chunks
 from pathlib import Path
 from rag import search_documents
+from memory import clear_user_memory
 
 # THE FOLLOWING TWO LINES SHOULD NOT BE CHANGED.
 # All generated files by your agent should be stored in a folder given by this
@@ -36,7 +37,11 @@ def reset() -> None:
     The document index (RAG) should be maintained.
     """
 
-    # YOUR IMPLEMENTATION STARTS HERE.
+    global messages
+
+    messages = []#esvaziar historico de mensagens
+
+    clear_user_memory(STORAGE_DIR)#apagar a memoria do utilizador
 
     return None
 

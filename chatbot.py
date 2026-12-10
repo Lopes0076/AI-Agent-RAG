@@ -10,7 +10,7 @@ from datetime import date
 from rag import load_documents, chunk_documents, index_chunks
 from pathlib import Path
 from rag import search_documents
-from memory import save_user_fact, load_user_memory, store_user_info
+from memory import save_user_fact, load_user_memory # store_user_info
 
 # 1. Configuração do LLM
 load_dotenv()

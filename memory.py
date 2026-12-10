@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from langchain_core.tools import tool
 
 DEFAULT_STORAGE_DIR = Path("./agent_data")
 
@@ -35,11 +34,3 @@ def clear_user_memory(storage_dir: Path) -> None:
     memory_file = get_memory_file(storage_dir)
     if memory_file.exists():
         memory_file.unlink()
-        
-        
-@tool
-def store_user_info(key: str, value: str) -> str:
-    """Guarda ou atualiza uma informação ou preferência pessoal do utilizador na memória permanente.
-    Exemplos de key: 'nome', 'curso', 'preferencia_linguagem', 'hobbies'."""
-    save_user_fact(DEFAULT_STORAGE_DIR, key, value)
-    return f"Informação guardada com sucesso: {key} = {value}"
