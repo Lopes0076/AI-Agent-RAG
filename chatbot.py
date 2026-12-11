@@ -12,7 +12,6 @@ from pathlib import Path
 from rag import search_documents
 from memory import save_user_fact, load_user_memory # store_user_info
 
-# 1. Configuração do LLM
 load_dotenv()
 
 base_url = os.environ["OLLAMA_BASE_URL"]
@@ -35,7 +34,6 @@ STORAGE_DIR = Path(
 
 
 
-# 2. Configuração das ferramentas
 search_tool = TavilySearch(
     max_results=5,
     search_depth="advanced"
@@ -72,7 +70,6 @@ def store_user_info(key: str, value: str) -> str:
     save_user_fact(STORAGE_DIR, key, value)
     return f"Informação guardada com sucesso: {key} = {value}"
 
-# Atualizas a tua lista de ferramentas para incluir a nova:
 tools = [web_search, document_search, store_user_info]
 
 llm_with_tools = llm.bind_tools(tools)
@@ -80,7 +77,6 @@ llm_with_tools = llm.bind_tools(tools)
 
 
 
-# 3. System Prompt
 system_prompt = SystemMessage(
     content=(
         f"Today's date is {date.today().isoformat()}. "
@@ -187,37 +183,28 @@ system_prompt = SystemMessage(
     )
 )
 
-# 4. Nó do chatbot
-# 4. Nó do chatbot
 def chatbot_node(state: MessagesState):
 
     user_memory = load_user_memory(STORAGE_DIR)
-    print("[DEBUG] Memória carregada:", user_memory)
 
-    # Formata a memória num texto simples
     memory_context = ""
     if user_memory:
         memory_context = "\n\nInformações conhecidas sobre o utilizador:\n" + "\n".join(
             [f"- {k}: {v}" for k, v in user_memory.items()]
         )
 
-    # Injeta a memória no prompt de sistema
     current_system_prompt = SystemMessage(
         content=system_prompt.content + memory_context
     )
 
-    print("[DEBUG] A chamar o LLM...")
 
     response = llm_with_tools.invoke(
         [current_system_prompt] + state["messages"]
     )
 
-    print("[DEBUG] Tool calls:", response.tool_calls)
 
     return {"messages": [response]}
 
-
-# 5. Construção do grafo
 graph_builder = StateGraph(MessagesState)
 
 graph_builder.add_node("chatbot", chatbot_node)

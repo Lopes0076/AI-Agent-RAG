@@ -5,9 +5,8 @@ import json
 import hashlib
 from langchain_core.messages import HumanMessage, messages_to_dict, messages_from_dict
 from chatbot import graph
-from rag import load_documents, chunk_documents, index_chunks
+from rag import chunk_documents, index_chunks
 from pathlib import Path
-from rag import search_documents
 from memory import clear_user_memory
 
 # THE FOLLOWING TWO LINES SHOULD NOT BE CHANGED.
@@ -49,10 +48,13 @@ def answer(prompt: str) -> str:
 
 def reset() -> None:
     global messages
-
     messages = []
 
-    session_file.unlink(missing_ok=True)
+    sessions_dir = STORAGE_DIR / "sessions"
+
+    if sessions_dir.exists():
+        for file in sessions_dir.glob("*.json"):
+            file.unlink()
 
     clear_user_memory(STORAGE_DIR)
 

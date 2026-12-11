@@ -8,7 +8,6 @@ import chromadb
 
 load_dotenv()
 
-# 1. Configuração do modelo de embeddings
 embeddings = OllamaEmbeddings(
     model=os.environ["OLLAMA_EMBEDDING_MODEL"],
     base_url=os.environ["OLLAMA_BASE_URL"],
@@ -20,7 +19,6 @@ embeddings = OllamaEmbeddings(
     }
 )
 
-# 2. Carregamento dos documentos
 def load_documents(folder: str) -> list:
     source_folder = Path(folder).resolve(strict=True)
 
@@ -38,7 +36,6 @@ def load_documents(folder: str) -> list:
 
     return documents
 
-# 3. Divisão dos documentos em chunks
 def chunk_documents(documents: list) -> list:
 
     splitter = RecursiveCharacterTextSplitter(
@@ -62,7 +59,6 @@ def chunk_documents(documents: list) -> list:
 
     return chunks
 
-# 4. Geração dos embeddings
 def embed_chunks(chunks: list) -> list:
 
     texts = [chunk["text"] for chunk in chunks]
@@ -74,7 +70,6 @@ def embed_chunks(chunks: list) -> list:
 
     return vectors
 
-# 5. Indexação na base de dados vetorial
 def index_chunks(chunks: list, storage_dir: Path) -> int:
 
     vectors = embed_chunks(chunks)
@@ -114,7 +109,6 @@ def index_chunks(chunks: list, storage_dir: Path) -> int:
 
     return collection.count()
 
-# 6. Pesquisa por similaridade
 def search_documents(
     query: str,
     storage_dir: Path,
@@ -154,22 +148,3 @@ def search_documents(
         })
 
     return retrieved
-
-# 3. Teste de geração de embeddings
-if __name__ == "__main__":
-
-    storage_dir = Path(
-        os.environ.get("AGENT_STORAGE_DIR", "./agent_data")
-    ).resolve()
-
-    query = "Que curso frequento?"
-
-    results = search_documents(query, storage_dir)
-
-    print("Pergunta:", query)
-
-    for result in results:
-        print("\nFonte:", result["source"])
-        print("Chunk ID:", result["chunk_id"])
-        print("Distância:", round(result["distance"], 4))
-        print("Conteúdo:", result["text"])

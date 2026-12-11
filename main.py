@@ -1,4 +1,6 @@
 from dotenv import load_dotenv
+from httpx import RequestError
+from ollama import ResponseError
 
 load_dotenv()
 
@@ -21,8 +23,15 @@ def main():
             print("Chatbot: Memória limpa com sucesso.")
             continue
 
-        response = answer(message)
-        print("Chatbot:", response)
+        try:
+            response = answer(message)
+            print("Chatbot:", response)
+
+        except RequestError:
+            print("Chatbot: Erro de ligação. Verifica a VPN e tenta novamente.")
+
+        except ResponseError as e:
+            print(f"Chatbot: Erro da gateway: {e}")
 
 
 if __name__ == "__main__":
