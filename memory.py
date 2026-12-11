@@ -4,7 +4,6 @@ from threading import Lock
 
 memory_lock = Lock()
 
-DEFAULT_STORAGE_DIR = Path("./agent_data")
 
 def get_memory_file(storage_dir: Path) -> Path:
     """Garante que a pasta de armazenamento existe e devolve o caminho do ficheiro JSON."""

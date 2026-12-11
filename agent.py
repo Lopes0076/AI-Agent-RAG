@@ -1,6 +1,5 @@
 # DO NOT CHANGE THE NAME OF THIS FILE
 import os
-from pathlib import Path
 import json
 import hashlib
 from langchain_core.messages import HumanMessage, messages_to_dict, messages_from_dict
@@ -90,6 +89,3 @@ def ingest(folder: str) -> int:
 
     return len(documents)
 
-
-    
-    raise NotImplementedError("Add document processing, chunking, embeddings, and index storage.")
