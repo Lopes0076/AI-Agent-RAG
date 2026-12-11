@@ -1,37 +1,75 @@
-# AA_Project
-AA_Project 25/26
+# AA_Project - Agentes Autónomos 2026/2027
 
+Projeto desenvolvido no âmbito da unidade curricular de Agentes Autónomos do ISCTE.
 
-Melhoria da integração com a ferramenta Tavily
+O objetivo do projeto consiste no desenvolvimento de um agente conversacional capaz de pesquisar informação na Internet, manter o contexto de uma conversa, guardar informações sobre o utilizador e consultar documentos através de RAG.
 
-Problema identificado
+## 1. Instalação
 
-Durante os testes à integração do modelo Llama 3.1 com a ferramenta Tavily, verificou-se que o modelo apresentava dificuldades na geração dos argumentos necessários à execução da ferramenta.
+Criar um ambiente virtual na pasta do projeto:
 
-O modelo enviava parâmetros opcionais com tipos de dados incorretos, nomeadamente valores como "None" em formato de string, em vez dos tipos esperados pela ferramenta. Este comportamento provocava erros de validação e impedia a realização da pesquisa na Internet.
+    python -m venv .venv
 
-Verificou-se também que, perante estes erros, o modelo podia gerar respostas com informações e fontes não verificadas.
+Ativar o ambiente virtual:
 
-Solução implementada:
+Windows:
 
-Para ultrapassar esta limitação, foi criada uma ferramenta personalizada denominada web_search, utilizando o decorador @tool do LangChain.
+    .\.venv\Scripts\Activate.ps1
 
-Esta ferramenta funciona como um intermediário (wrapper) entre o LLM e a ferramenta Tavily, expondo ao modelo apenas o parâmetro obrigatório query. Os restantes parâmetros são geridos diretamente pelo código, reduzindo a complexidade da chamada à ferramenta.
+macOS/Linux:
 
-Resultados obtidos
+    source .venv/bin/activate
 
-Após a implementação desta alteração, os testes realizados confirmaram:
+Instalar as dependências necessárias:
 
-A eliminação dos erros de validação anteriormente identificados;
+    python -m pip install -r requirements.txt
 
-A execução bem-sucedida da pesquisa através da API Tavily;
+## 2. Configuração
 
-A recuperação de resultados e respetivos endereços URL;
+O ficheiro .env deve conter as seguintes variáveis:
 
-A integração dos resultados na resposta final do agente.
+OLLAMA_BASE_URL - Endereço da gateway do ISCTE.
 
-Limitações atuais
+OLLAMA_API_KEY - Chave de acesso à gateway.
 
-Apesar da melhoria na execução da ferramenta, o modelo ainda pode interpretar incorretamente os resultados obtidos, nomeadamente quanto à atualidade das informações e à associação entre as afirmações e as respetivas fontes.
+OLLAMA_MODEL - qwen3:8b
 
-Estas limitações deverão ser mitigadas através do aperfeiçoamento da System Prompt e da configuração dos parâmetros de pesquisa.
+OLLAMA_EMBEDDING_MODEL - nomic-embed-text:latest
+
+TAVILY_API_KEY - Chave de acesso à API Tavily.
+
+Para aceder à gateway fora da rede do ISCTE, poderá ser necessário estabelecer ligação à VPN da instituição.
+
+## 3. Ingestão de documentos
+
+Para carregar e indexar os documentos presentes na pasta documents, executar:
+
+    python -c "from agent import ingest; print(ingest('documents'))"
+
+Sempre que forem adicionados, alterados ou removidos documentos, deverá ser executado novamente este comando para atualizar a base de conhecimento.
+
+## 4. Execução
+
+Para iniciar o agente, executar:
+
+    python main.py
+
+O utilizador pode interagir com o agente diretamente através do terminal.
+
+Comandos disponíveis:
+
+reset - Limpa a memória permanente e o histórico de todas as sessões, mantendo os documentos indexados.
+
+exit - Termina a execução do agente.
+
+## 5. Sessões e armazenamento
+
+Por defeito, os dados do agente são guardados na pasta agent_data e é utilizada a sessão default.
+
+É possível alterar estas configurações através das seguintes variáveis de ambiente:
+
+AGENT_STORAGE_DIR - Diretório onde são guardados os dados do agente.
+
+AGENT_SESSION_ID - Identificador da sessão de conversação.
+
+Os históricos são independentes entre sessões, enquanto a memória permanente do utilizador e a base de conhecimento são partilhadas dentro do mesmo diretório de armazenamento.

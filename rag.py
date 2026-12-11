@@ -19,23 +19,6 @@ embeddings = OllamaEmbeddings(
     }
 )
 
-def load_documents(folder: str) -> list:
-    source_folder = Path(folder).resolve(strict=True)
-
-    if not source_folder.is_dir():
-        raise NotADirectoryError(source_folder)
-
-    documents = []
-
-    for path in sorted(source_folder.rglob("*")):
-        if path.is_file() and path.suffix.lower() == ".txt":
-            documents.append({
-                "text": path.read_text(encoding="utf-8-sig"),
-                "source": path.relative_to(source_folder).as_posix()
-            })
-
-    return documents
-
 def chunk_documents(documents: list) -> list:
 
     splitter = RecursiveCharacterTextSplitter(
